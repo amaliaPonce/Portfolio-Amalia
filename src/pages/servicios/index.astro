@@ -1,0 +1,142 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ServiceIcon from '../../components/ServiceIcon.astro';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const icons = new Map<string, 'web' | 'motion' | 'automation' | 'shop'>([
+  ['web-frontend', 'web'],
+  ['visuales-motion', 'motion'],
+  ['ecommerce', 'shop'],
+]);
+---
+
+<Base
+  title="Servicios"
+  description="Diseño y desarrollo web, visuales en movimiento y comercio electrónico con Amalia Ponce."
+  section="servicios"
+>
+  <div class="shell services">
+    <header class="services__intro">
+      <h1 class="display">Servicios</h1>
+      <p>Web y motion para marcas, música y cultura.</p>
+    </header>
+
+    <div class="services__grid">
+      {services.map(({ id, data }, index) => (
+        <article class="service-tile" data-color={data.color} data-prominent={index < 2}>
+          <a href={`/servicios/${id}/`}>
+            <div class="service-tile__symbol"><ServiceIcon icon={icons.get(id) ?? 'web'} /></div>
+            <h2>{data.title}</h2>
+            <p>{data.summary}</p>
+            <span class="service-tile__arrow" aria-hidden="true">↗</span>
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <div class="services__contact">
+      <a class="button button--outline" href="/contacto/">Cuéntame tu idea <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .services { padding-block: clamp(2.6rem, 7vw, 6.75rem); }
+
+  .services__intro {
+    display: grid;
+    align-items: end;
+    gap: 1.25rem 3.5rem;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: clamp(1.25rem, 3vw, 2.35rem);
+  }
+
+  .services__intro h1 {
+    width: fit-content;
+    margin: 0;
+    padding: .09em .14em .12em;
+    background: var(--lime);
+    font: 400 clamp(3rem, 11vw, 8rem) / .98 var(--display, sans-serif);
+    text-transform: uppercase;
+  }
+
+  .services__intro p {
+    max-width: 42ch;
+    margin: 0;
+    font-size: clamp(.96rem, 1.55vw, 1.1rem);
+    line-height: 1.55;
+  }
+
+  .services__grid {
+    display: grid;
+    gap: .9rem;
+    margin-block: 1.35rem;
+  }
+
+  .service-tile { --tile: var(--paper); min-width: 0; border: 1px solid var(--ink); background: var(--tile); }
+  .service-tile[data-color="lima"] { --tile: var(--lime); }
+  .service-tile[data-color="azul"] { --tile: var(--blue); color: var(--paper); border-color: var(--blue); }
+  .service-tile[data-color="lavanda"] { --tile: var(--lavender); }
+
+  .service-tile a {
+    position: relative;
+    display: grid;
+    min-height: 10rem;
+    height: 100%;
+    gap: .55rem;
+    align-content: end;
+    padding: 1.2rem 3.7rem 1.2rem 1.2rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .service-tile a:hover .service-tile__arrow,
+  .service-tile a:focus-visible .service-tile__arrow {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .service-tile[data-color="azul"] a:hover .service-tile__arrow,
+  .service-tile[data-color="azul"] a:focus-visible .service-tile__arrow {
+    background: var(--paper);
+    color: var(--blue);
+  }
+
+  .service-tile[data-prominent="true"] a { min-height: clamp(12.2rem, 22vw, 18rem); }
+
+  .service-tile h2 {
+    position: relative;
+    margin: 0;
+    font: 400 clamp(1.6rem, 3vw, 2.65rem) / 1.02 var(--display, sans-serif);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .service-tile[data-prominent="true"] h2 { font-size: clamp(2.15rem, 4.8vw, 4.25rem); }
+  .service-tile p { max-width: 50ch; margin: 0; font-size: .92rem; line-height: 1.5; }
+
+  .service-tile__arrow {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    aspect-ratio: 1;
+    border: 1px solid currentColor;
+    font-size: 1.15rem;
+  }
+
+  .service-tile__symbol { margin-bottom: .25rem; }
+
+  .services__contact { margin-top: 1.7rem; }
+
+  @media (min-width: 40rem) {
+    .services__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 58rem) {
+    .services__intro { grid-template-columns: max-content minmax(0, 1fr); }
+  }
+</style>

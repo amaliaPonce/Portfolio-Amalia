@@ -1,0 +1,167 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+
+const categoryOrder = { web: 0, ecommerce: 1, visuales: 2, automatizacion: 3 };
+const projects = (await getCollection('projects')).sort((a, b) =>
+  categoryOrder[a.data.category] - categoryOrder[b.data.category] || a.data.order - b.data.order
+);
+const filters = [
+  ['todo', 'Todos'],
+  ['web', 'Web & Frontend'],
+  ['ecommerce', 'E-commerce'],
+  ['visuales', 'Visuales & Motion'],
+] as const;
+---
+
+<Base
+  title="Proyectos"
+  description="Proyectos de Amalia Ponce en diseño y desarrollo web, visuales en movimiento y comercio electrónico."
+  section="proyectos"
+>
+  <div class="shell archive" data-archive>
+    <header class="archive__intro">
+      <h1 class="display">Proyectos</h1>
+      <p>Web, motion y experimentos.</p>
+    </header>
+
+    <div class="archive__tools" data-filters hidden>
+      <div class="archive__filters" role="group" aria-label="Filtrar proyectos por disciplina">
+        {filters.map(([category, label]) => (
+          <button type="button" data-filter={category} aria-pressed={category === 'todo'}>{label}</button>
+        ))}
+      </div>
+      <p role="status" class="archive__count" data-project-count>{projects.length} proyectos</p>
+    </div>
+
+    <div class="archive__grid" data-project-grid>
+      {projects.map((project, index) => <ProjectCard project={project} priority={index < 2} />)}
+    </div>
+  </div>
+</Base>
+
+<script>
+  function setupArchive() {
+    const archive = document.querySelector<HTMLElement>('[data-archive]');
+    if (!archive || archive.dataset.active) return;
+    const toolbar = archive.querySelector<HTMLElement>('[data-filters]');
+    const count = archive.querySelector<HTMLElement>('[data-project-count]');
+    const buttons = Array.from(archive.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const cards = Array.from(archive.querySelectorAll<HTMLElement>('[data-project-card]'));
+    if (!toolbar || !count || !buttons.length) return;
+
+    function showCategory(category: string) {
+      let visible = 0;
+      for (const card of cards) {
+        card.hidden = category !== 'todo' && card.dataset.category !== category;
+        if (!card.hidden) visible += 1;
+      }
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(button.dataset.filter === category));
+      }
+      if (count) count.textContent = `${visible} ${visible === 1 ? 'proyecto' : 'proyectos'}`;
+    }
+
+    const initial = new URLSearchParams(window.location.search).get('categoria');
+    showCategory(initial && buttons.some((button) => button.dataset.filter === initial) ? initial : 'todo');
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const category = button.dataset.filter ?? 'todo';
+        showCategory(category);
+        const address = new URL(window.location.href);
+        if (category === 'todo') address.searchParams.delete('categoria');
+        else address.searchParams.set('categoria', category);
+        window.history.replaceState(window.history.state, '', address);
+      });
+    }
+    toolbar.hidden = false;
+    archive.dataset.active = 'true';
+  }
+
+  setupArchive();
+</script>
+
+<style>
+  .archive { padding-block: clamp(2.6rem, 7vw, 6.75rem); }
+
+  .archive__intro {
+    display: grid;
+    align-items: end;
+    gap: 1.25rem 3.5rem;
+    border-bottom: 1px solid var(--ink);
+    padding-block-end: clamp(1.25rem, 3vw, 2.35rem);
+  }
+
+  .archive__intro h1 {
+    width: fit-content;
+    margin: 0;
+    padding: .09em .13em .12em;
+    background: var(--lime);
+    font: 400 clamp(3rem, 10.8vw, 8rem) / .98 var(--display, sans-serif);
+    text-transform: uppercase;
+  }
+
+  .archive__intro p {
+    max-width: 37ch;
+    margin: 0;
+    padding-bottom: .15rem;
+    font-size: clamp(.96rem, 1.55vw, 1.1rem);
+    line-height: 1.55;
+  }
+
+  .archive__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem 1rem;
+    padding-block: 1.25rem;
+  }
+
+  .archive__tools[hidden] { display: none; }
+
+  .archive__filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+  .archive__filters button {
+    min-height: 2.75rem;
+    border: 1px solid var(--ink);
+    padding: .45rem .7rem;
+    background: var(--paper);
+    color: var(--ink);
+    font: 600 .74rem / 1.2 var(--mono, monospace);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .archive__filters button:hover { background: var(--lime); }
+  .archive__filters button[aria-pressed="true"] {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--paper);
+  }
+
+  .archive__count {
+    margin: 0;
+    font: 400 .76rem / 1.35 var(--mono, monospace);
+  }
+
+  .archive__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .95rem;
+    margin-top: .35rem;
+  }
+
+  .archive__grid > :global([hidden]) { display: none; }
+  .archive__tools[hidden] + .archive__grid { margin-top: 1.25rem; }
+
+  @media (min-width: 42rem) {
+    .archive__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 64rem) {
+    .archive__intro { grid-template-columns: max-content minmax(0, 1fr); }
+    .archive__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

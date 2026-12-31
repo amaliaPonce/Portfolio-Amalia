@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".89" numOctaves="3" seed="4" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 .12 0 0 0 0 .08 0 0 0 0 .04 .22 .22 .22 0 -.24"/></filter>
+  <rect width="100%" height="100%" filter="url(#ink)" opacity=".69"/>
+</svg>

@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { visualGroups } from '../../data/visuals';
+---
+<Base title="TouchDesigner" description="Selección de visuales realizados con TouchDesigner por Amalia Ponce." section="lab">
+  <section class="shell td">
+    <header class="td-head">
+      <div class="td-title">
+        <p class="eyebrow">Amalia Ponce / Visuales en tiempo real</p>
+        <h1 class="display">Imagen.<br /><span>Sonido.</span><br />Movimiento.</h1>
+        <p class="td-intro">Loops, sistemas de partículas y motion graphics en TouchDesigner. Los fragmentos se reproducen sin sonido.</p>
+        <a class="button" href="#blood-void-pulse">Ver visuales <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="td-poster" aria-hidden="true">
+        <img src="/media/vj-blood.webp" alt="" width="540" height="960" />
+        <div class="td-stamp display">Touch<br />Designer<span>_</span></div>
+      </div>
+    </header>
+    <nav class="td-jump" aria-label="Series de visuales">
+      {visualGroups.map((group) => <a href={`#${group.id}`}>{group.title}</a>)}
+    </nav>
+    {visualGroups.map((group) => (
+      <section class="td-group" id={group.id} aria-labelledby={`${group.id}-title`}>
+        <div class="td-group-heading"><h2 class="section-heading" id={`${group.id}-title`}>{group.title}</h2><a href={`/proyectos/${group.project}/`}>Ver proyecto ↗</a></div>
+        <div class="td-grid">
+          {group.items.map((item) => (
+            <article class="td-item">
+              <video controls playsinline preload="none" poster={item.poster ?? `/media/${item.id}.webp`} aria-label={`Reproducir ${item.title}`}>
+                <source src={`/media/${item.id}.mp4`} type="video/mp4" />
+                <a href={`/media/${item.id}.mp4`}>Abrir vídeo de {item.title}</a>
+              </video>
+              <div class="td-info"><h3 class="display">{item.title}</h3>{item.subtitle && <p>{item.subtitle}</p>}</div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </section>
+</Base>
+<style>
+  .td { padding-block: clamp(2rem, 5vw, 5rem); }
+  .td-head { display: grid; grid-template-columns: 1fr minmax(0, .85fr); align-items: stretch; gap: clamp(1rem, 4vw, 4rem); border-bottom: 1px solid var(--ink); padding-bottom: clamp(1.5rem, 3vw, 3rem); }
+  .td-title { align-self: center; }
+  .td-intro { max-width: 38ch; margin: 1.1rem 0 1.4rem; }
+  .td-poster { position: relative; display: grid; place-items: center; min-height: 25rem; overflow: hidden; background: var(--blue); border: 1px solid var(--ink); }
+  .td-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .8; }
+  .td-stamp { position: relative; padding: .18em .25em; background: var(--lime); color: var(--ink); font-size: clamp(2rem, 4vw, 4rem); line-height: .9; transform: rotate(-4deg); }
+  .td-stamp span { color: var(--blue); }
+  .td-head h1 { margin-top: .5rem; font-size: clamp(2.45rem, 7.5vw, 7rem); overflow-wrap: anywhere; }
+  .td-head h1 span { background: var(--lime); }
+
+  .td-jump { display: flex; flex-wrap: wrap; gap: .55rem 1rem; padding-top: 1.15rem; font-size: .79rem; }
+  .td-jump a:hover { color: var(--blue); }
+  .td-group { padding-top: clamp(2rem, 4vw, 3.5rem); }
+  .td-group-heading { display: flex; align-items: center; gap: 1rem; }
+  .td-group-heading h2 { flex: 1; }
+  .td-group-heading a { white-space: nowrap; font-size: .8rem; font-weight: 600; }
+  .td-group-heading a:hover { color: var(--blue); }
+  .td-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .85rem; margin-top: 1rem; }
+  .td-item { min-width: 0; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); }
+  .td-item video { width: 100%; aspect-ratio: 9/16; max-height: 36rem; object-fit: contain; background: #080808; }
+  .td-info { padding: .8rem 1rem; border-top: 1px solid #777; }
+  .td-info h3 { font-size: clamp(1.4rem, 2.5vw, 2.35rem); }
+  .td-info p { margin-top: .3rem; font-size: .78rem; }
+  @media(max-width: 40rem) { .td-head { grid-template-columns: 1fr; } .td-poster { min-height: 16rem; } .td-head h1 { font-size: clamp(3.2rem, 12vw, 5rem); } .td-group-heading { flex-wrap: wrap; } .td-group-heading h2 { min-width: 0; } .td-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; } .td-info { padding: .65rem; } .td-info h3 { font-size: 1.3rem; } .td-info p { font-size: .67rem; } }
+</style>

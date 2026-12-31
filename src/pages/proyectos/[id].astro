@@ -1,0 +1,264 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import MediaWindow from '../../components/MediaWindow.astro';
+import { visualGroups } from '../../data/visuals';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project) => {
+    const categoryProjects = projects.filter((item) => item.data.category === project.data.category);
+    const index = categoryProjects.findIndex((item) => item.id === project.id);
+    return {
+      params: { id: project.id },
+      props: { project, next: categoryProjects.length > 1 ? categoryProjects[(index + 1) % categoryProjects.length] : null },
+    };
+  });
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'> | null;
+}
+
+const { project, next } = Astro.props;
+const { id, data } = project;
+const { Content } = await render(project);
+const categoryLabels = {
+  web: 'Web & Frontend',
+  visuales: 'Visuales & Motion',
+  automatizacion: 'IA y automatización',
+  ecommerce: 'E-commerce',
+};
+const serviceSlugs = {
+  web: 'web-frontend',
+  visuales: 'visuales-motion',
+  automatizacion: 'ia-automatizacion',
+  ecommerce: 'ecommerce',
+};
+const isTechno = id === 'techno-filament-engine';
+const visualGroup = visualGroups.find((group) => group.project === id);
+const contactCopy = data.category === 'visuales' ? 'Hablemos de tus visuales' : data.category === 'ecommerce' ? 'Hablemos de tu tienda' : 'Hablemos de tu web';
+---
+
+<Base title={data.title} description={data.summary} image={data.cover} section="proyectos">
+  <article class="shell case" data-category={data.category} data-project={id}>
+    <a class="case__back" href={data.category === 'visuales' ? '/proyectos/?categoria=visuales' : data.category === 'web' ? '/proyectos/?categoria=web' : '/proyectos/?categoria=ecommerce'}>← Volver a proyectos</a>
+
+    <header class="case__head">
+      <div class="case__intro">
+        <a class="case__category" href={`/servicios/${serviceSlugs[data.category]}/`}>{categoryLabels[data.category]}</a>
+        <h1 class="display">{data.title}</h1>
+        <p class="case__summary">{data.summary}</p>
+      </div>
+      <dl class="case__facts">
+        <div><dt>Mi papel</dt><dd>{data.role}</dd></div>
+        <div><dt class="visually-hidden">Estado</dt><dd>{data.status}</dd></div>
+        {
+          data.tools.length > 0 && (
+            <div><dt>Herramientas</dt><dd>{data.tools.join(' / ')}</dd></div>
+          )
+        }
+      </dl>
+    </header>
+
+    {
+      isTechno ? (
+        <div class="case__visual case__visual--motion">
+          <MediaWindow id="case-techno" />
+        </div>
+      ) : data.video ? (
+        <div class="case__visual case__visual--motion">
+          <div class="case__video">
+          <div class="case__video-bar"><span>{data.title} / TouchDesigner</span><span aria-hidden="true">■</span></div>
+          <video controls preload="none" playsinline muted poster={data.cover} aria-label={`Fragmento sin sonido de ${data.title}`}>
+            <source src={data.video} type="video/mp4" />
+            <a href={data.video}>Abrir vídeo de {data.title}</a>
+          </video>
+          </div>
+        </div>
+      ) : data.cover ? (
+        <figure class="case__visual case__visual--image">
+          <img src={data.cover} alt={data.coverAlt ?? ''} decoding="async" />
+        </figure>
+      ) : (
+        <div class="case__visual case__visual--type" aria-hidden="true">
+          <span>{data.title}</span>
+        </div>
+      )
+    }
+
+    {(project.body?.trim() || data.links.length > 0) && <div class="case__reading">
+      {project.body?.trim() && <div class="case__prose"><Content /></div>}
+      {
+        data.links.length > 0 && (
+          <aside class="case__links" aria-label="Enlaces del proyecto">
+            <ul>
+              {data.links.map(({ label, url }) => (
+                <li><a href={url}>{label} <span aria-hidden="true">↗</span></a></li>
+              ))}
+            </ul>
+          </aside>
+        )
+      }
+    </div>}
+
+    {visualGroup && <a class="button button--outline case__collection" href={`/lab/#${visualGroup.id}`}>Ver {visualGroup.items.length > 1 ? 'la serie' : 'la galería'} en TouchDesigner <span aria-hidden="true">↗</span></a>}
+
+    <div class="case__contact"><p class="display">¿Tienes un proyecto en mente?</p><a class="button button--lime" href="/contacto/">{contactCopy} <span aria-hidden="true">↗</span></a></div>
+
+    {next && <nav class="case__pagination" aria-label="Navegación de proyectos">
+      <a href={`/proyectos/${next.id}/`}>
+        <span>Siguiente proyecto</span>
+        <strong>{next.data.title}</strong>
+        <i aria-hidden="true">→</i>
+      </a>
+    </nav>}
+  </article>
+</Base>
+
+<style>
+  .case {
+    --project-color: var(--lime);
+    padding-block: clamp(1.8rem, 5vw, 4rem) clamp(3rem, 7vw, 6rem);
+  }
+
+  .case[data-project="la-guzman-el-bueno"] { --project-color: var(--orange); }
+  .case[data-category="ecommerce"] { --project-color: var(--lavender); }
+  .case__back { display: inline-block; font: 600 .8rem / 1.3 var(--mono, monospace); }
+  .case__head { display: grid; gap: 1.6rem 4rem; margin-block: 1.65rem 1.75rem; }
+
+  .case__category {
+    display: inline-block;
+    margin-bottom: .75rem;
+    padding: .45rem .65rem;
+    background: var(--blue);
+    color: var(--paper);
+    text-decoration: none;
+    font: 600 .77rem / 1.2 var(--mono, monospace);
+    text-transform: uppercase;
+  }
+
+  .case__category:hover { text-decoration: underline; }
+
+  .case__head h1 {
+    max-width: 14ch;
+    margin: 0;
+    font: 400 clamp(2.85rem, 8vw, 7rem) / .99 var(--display, sans-serif);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  .case__summary { max-width: 58ch; margin: 1.15rem 0 0; line-height: 1.55; }
+
+  .case__facts {
+    align-self: end;
+    min-width: 0;
+    margin: 0;
+    padding: .95rem 1rem;
+    border: 1px solid var(--ink);
+    background: var(--project-color);
+  }
+
+  .case__facts div + div { margin-top: .68rem; border-top: 1px solid var(--ink); padding-top: .68rem; }
+  .case__facts dt { font: 600 .7rem / 1.35 var(--mono, monospace); text-transform: uppercase; }
+  .case__facts dd { margin: .2rem 0 0; font-size: .87rem; line-height: 1.45; }
+
+  .case__video { width: 100%; padding: 3px; background: #e4dfd4; border: 2px solid var(--ink); box-shadow: 5px 6px 0 var(--ink), inset 1px 1px white; }
+  .case__video-bar { min-height: 34px; display: flex; align-items: center; justify-content: space-between; padding: .25rem .6rem; background: var(--blue); color: white; font: 600 .85rem/1.2 var(--mono); }
+  .case__video video { display: block; width: 100%; height: min(65vh, 36rem); object-fit: contain; background: var(--ink); margin-top: 3px; }
+  .case__collection { margin-block: 1.5rem; }
+  .case__visual {
+    overflow: hidden;
+    margin: 0;
+    border: 1px solid var(--ink);
+    background: var(--project-color);
+  }
+
+  .case__visual--image { background: var(--ink); }
+  .case__visual--image img { display: block; width: 100%; height: auto; margin: 0 auto; }
+
+  .case__visual--motion {
+    display: grid;
+    justify-content: center;
+    align-content: start;
+    grid-template-columns: minmax(0, 33rem);
+    padding: clamp(1rem, 5vw, 3rem);
+    background: var(--blue);
+    background-image: radial-gradient(circle, var(--paper) .8px, transparent 1.2px);
+    background-size: 9px 9px;
+  }
+
+  .case__visual--type {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    min-height: clamp(10rem, 36vw, 25rem);
+    align-items: end;
+    padding: clamp(.9rem, 4vw, 3rem);
+    background-image: radial-gradient(circle, rgba(23, 23, 23, .22) 1px, transparent 1.25px);
+    background-size: 7px 7px;
+  }
+
+  .case__visual--type::after {
+    position: absolute;
+    z-index: -1;
+    inset: -50% -8% auto auto;
+    width: min(68%, 42rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 12px, var(--ink) 13px 14px);
+    opacity: .68;
+    transform: skew(-15deg);
+    content: "";
+  }
+
+  .case__visual--type span {
+    max-width: 13ch;
+    font: 400 clamp(2rem, 7vw, 6rem) / .98 var(--display, sans-serif);
+    text-transform: uppercase;
+  }
+
+  .case__reading { display: grid; align-items: start; gap: 1.3rem 3rem; padding-block: clamp(1.6rem, 5vw, 3.8rem); }
+  .case__prose { max-width: 68ch; font-size: 1rem; line-height: 1.68; }
+  .case__prose > :global(:first-child) { margin-top: 0; }
+  .case__prose :global(h2) { margin: 1.5em 0 .35em; font: 400 clamp(1.4rem, 3vw, 2rem) / 1 var(--display, sans-serif); text-transform: uppercase; }
+  .case__prose :global(p) { margin: .65rem 0; }
+  .case__prose :global(li + li) { margin-top: .4rem; }
+  [data-project="sistemas-de-contenido"] .case__prose :global(ol) {
+    display: grid;
+    gap: .5rem;
+    padding-inline-start: 1.85rem;
+    list-style: decimal-leading-zero;
+  }
+
+  [data-project="sistemas-de-contenido"] .case__prose :global(ol > li) {
+    margin-top: 0;
+    border: 1px solid var(--ink);
+    padding: .75rem .85rem;
+    background: var(--lavender);
+    font-size: .87rem;
+    line-height: 1.55;
+  }
+
+  [data-project="sistemas-de-contenido"] .case__prose :global(ol > li::marker) {
+    color: var(--blue);
+    font: 600 .82rem var(--mono, monospace);
+  }
+  .case__links { align-self: start; }
+  .case__links ul { display: grid; gap: .5rem; padding: 0; margin: 0; list-style: none; }
+  .case__links a { display: flex; align-items: center; justify-content: space-between; gap: .5rem; border: 1px solid var(--ink); padding: .7rem; color: var(--ink); text-decoration: none; font-size: .85rem; }
+  .case__links a:hover { background: var(--lime); }
+  .case__contact { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: clamp(1.2rem, 3vw, 2rem); margin-block: 1.5rem; border: 1px solid var(--ink); background: var(--paper); }
+  .case__contact p { font-size: clamp(1.6rem, 3vw, 2.6rem); }
+  .case__pagination { border-top: 1px solid var(--ink); padding-top: .95rem; }
+  .case__pagination a { position: relative; display: grid; gap: .3rem; padding: 1rem 3.75rem 1rem 1rem; background: var(--blue); color: var(--paper); text-decoration: none; }
+  .case__pagination a:hover strong { text-decoration: underline; }
+  .case__pagination span { font-size: .73rem; text-transform: uppercase; }
+  .case__pagination strong { font: 400 clamp(1.35rem, 3vw, 2.2rem) / 1 var(--display, sans-serif); text-transform: uppercase; }
+  .case__pagination i { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font: 400 1.8rem / 1 var(--mono, monospace); }
+
+  @media (min-width: 49rem) {
+    .case__head, .case__reading { grid-template-columns: minmax(0, 1fr) minmax(15rem, 23%); }
+  }
+</style>

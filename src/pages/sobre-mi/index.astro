@@ -1,0 +1,140 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base
+  title="Sobre mí"
+  description="Conoce el recorrido de Amalia Ponce, desde el comercio y el e-commerce hasta el desarrollo web y la creación visual."
+  section="sobre-mi"
+>
+  <article class="shell about">
+    <header class="about__hero">
+      <div>
+        <p class="about__kicker">Sobre mí</p>
+        <h1 class="display">Soy Amalia <span>Ponce.</span></h1>
+        <p>Escribo código para la web y para la imagen en movimiento.</p>
+      </div>
+      <figure class="about__graphic">
+        <span aria-hidden="true">AP_</span>
+        <img src="/media/amalia-retrato.webp" alt="Amalia Ponce, retrato con textura de fotocopia" width="900" height="1254" decoding="async" />
+      </figure>
+    </header>
+
+    <section class="about__story" aria-labelledby="trayectoria">
+      <h2 id="trayectoria">Mi recorrido</h2>
+      <div>
+        <p>Vengo del comercio y me formé en desarrollo web en Hack A Boss. Trabajé con PrestaShop y catálogos en Ciclos Cabello y pasé tres meses en MyGocu como Frontend Engineer Intern.</p>
+      </div>
+    </section>
+
+    <section class="about__story" aria-labelledby="herramientas">
+      <h2 id="herramientas">Con qué trabajo</h2>
+      <dl class="about__tools">
+        <div><dt>Desarrollo web</dt><dd>HTML, CSS, JavaScript, React, Vue y Astro</dd></div>
+        <div><dt>Comercio y automatización</dt><dd>PrestaShop, PHP, MySQL y Python</dd></div>
+        <div><dt>Imagen en movimiento</dt><dd>TouchDesigner, Blender y shaders</dd></div>
+      </dl>
+    </section>
+
+    <div class="about__actions">
+      <a class="button" href="/proyectos/">Ver proyectos <span aria-hidden="true">→</span></a>
+      <a class="button button--outline" href="https://www.linkedin.com/in/amaliadivinaponcetoledo/">Ver mi LinkedIn <span aria-hidden="true">↗</span></a>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .about { padding-block: clamp(2.6rem, 7vw, 6.75rem); }
+
+  .about__hero {
+    display: grid;
+    min-width: 0;
+    gap: 1.25rem 3rem;
+    align-items: end;
+    padding-bottom: clamp(1.5rem, 4vw, 2.75rem);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .about__kicker {
+    margin: 0 0 .8rem;
+    font: 600 .8rem / 1 var(--mono, monospace);
+    text-transform: uppercase;
+  }
+
+  .about__hero h1 {
+    max-width: 10ch;
+    margin: 0;
+    font: 400 clamp(3rem, 10vw, 8.5rem) / 1 var(--display, sans-serif);
+    text-transform: uppercase;
+  }
+
+  .about__hero h1 span {
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding-inline: .05em;
+    background: var(--lime);
+  }
+
+  .about__hero p:last-child {
+    max-width: 45ch;
+    margin: 1.1rem 0 0;
+    line-height: 1.55;
+  }
+
+  .about__graphic {
+    position: relative;
+    display: grid;
+    isolation: isolate;
+    align-content: end;
+    min-height: clamp(8rem, 25vw, 18rem);
+    overflow: hidden;
+    border: 1px solid var(--ink);
+    padding: 1rem 1.2rem;
+    background: var(--orange);
+    background-image: radial-gradient(circle, rgba(23, 23, 23, .35) 1px, transparent 1.25px);
+    background-size: 5px 5px;
+  }
+
+  .about__graphic { margin: 0; min-height: clamp(14rem, 29vw, 22rem); }
+  .about__graphic img { position: absolute; right: 1rem; bottom: 0; height: 97%; width: 82%; object-fit: contain; object-position: right bottom; }
+  .about__graphic::before,
+  .about__graphic::after {
+    position: absolute;
+    z-index: -1;
+    width: 90%;
+    height: 35%;
+    background: var(--blue);
+    transform: skewX(-20deg) rotate(-18deg);
+    content: "";
+  }
+
+  .about__graphic::before { top: 15%; right: -14%; }
+  .about__graphic::after { top: 65%; right: -55%; }
+  .about__graphic > span { font: 400 clamp(3.5rem, 13vw, 10rem) / .95 var(--display, sans-serif); }
+  .about__graphic > span > span { color: var(--paper); }
+
+  .about__story {
+    display: grid;
+    gap: .8rem 2rem;
+    border-bottom: 1px solid var(--ink);
+    padding-block: clamp(1.1rem, 3vw, 2.15rem);
+  }
+
+  .about__story h2 {
+    margin: 0;
+    font: 400 clamp(1.55rem, 3.45vw, 2.5rem) / 1.05 var(--display, sans-serif);
+    text-transform: uppercase;
+  }
+
+  .about__story p { max-width: 65ch; margin: 0; line-height: 1.65; }
+  .about__story p + p { margin-top: .75rem; }
+  .about__tools { display: grid; gap: .8rem; margin: 0; }
+  .about__tools dt { color: var(--blue); font: 600 .75rem / 1.3 var(--mono, monospace); text-transform: uppercase; }
+  .about__tools dd { margin: .2rem 0 0; }
+  .about__actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.35rem; }
+
+  @media (min-width: 49rem) {
+    .about__hero { grid-template-columns: minmax(0, 1fr) minmax(15rem, 37%); }
+    .about__story { grid-template-columns: minmax(10rem, 27%) minmax(0, 1fr); }
+  }
+</style>

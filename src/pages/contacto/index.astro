@@ -1,0 +1,115 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const email = 'amaliaponcetoledo@gmail.com';
+const linkedIn = 'https://www.linkedin.com/in/amaliadivinaponcetoledo/';
+---
+
+<Base
+  title="Contacto"
+  description="Escribe a Amalia Ponce para un proyecto web, una pieza visual o una colaboración."
+  section="contacto"
+>
+  <div class="shell contact">
+    <header class="contact__hero">
+      <div class="contact__copy">
+        <p class="contact__kicker">Contacto</p>
+        <h1 class="display">Cuéntame <span>tu idea.</span></h1>
+        <p>Cuéntame qué necesitas y cuándo te gustaría tenerlo.</p>
+      </div>
+      <div class="contact__art" aria-hidden="true">
+        <span class="contact__star"></span>
+        <span class="contact__star contact__star--offset"></span>
+      </div>
+    </header>
+
+    <nav class="contact__channels" aria-label="Canales de contacto">
+      <a class="contact__channel contact__channel--email" href={`mailto:${email}`}>
+        <strong>Escríbeme por correo</strong><span>{email}</span><i aria-hidden="true">↗</i>
+      </a>
+      <a class="contact__channel" href={linkedIn}>
+        <strong>Hablemos por LinkedIn</strong><span>Amalia Ponce Toledo</span><i aria-hidden="true">↗</i>
+      </a>
+    </nav>
+  </div>
+</Base>
+
+<style>
+  .contact { padding-block: clamp(2.6rem, 7vw, 6.75rem); }
+
+  .contact__hero {
+    display: grid;
+    min-width: 0;
+    gap: .8rem;
+    align-items: end;
+    border: 1px solid var(--ink);
+    background: var(--lime);
+  }
+
+  .contact__copy { min-width: 0; padding: clamp(1rem, 4vw, 3.2rem); }
+  .contact__kicker { margin: 0 0 .9rem; font: 600 .8rem / 1 var(--mono, monospace); text-transform: uppercase; }
+
+  .contact__hero h1 {
+    margin: 0;
+    font: 400 clamp(2.9rem, 10vw, 8.5rem) / .99 var(--display, sans-serif);
+    text-transform: uppercase;
+  }
+
+  .contact__hero h1 span { display: block; }
+  .contact__copy p:last-child { max-width: 44ch; margin: 1rem 0 0; line-height: 1.6; }
+
+  .contact__art {
+    position: relative;
+    display: grid;
+    align-self: stretch;
+    justify-items: center;
+    align-items: center;
+    min-height: 8rem;
+    overflow: hidden;
+    background-image: radial-gradient(circle, rgba(23, 23, 23, .3) 1px, transparent 1.2px);
+    background-size: 7px 7px;
+  }
+
+  .contact__star {
+    position: absolute;
+    width: clamp(6rem, 21vw, 20rem);
+    aspect-ratio: 1;
+    background: var(--orange);
+    clip-path: polygon(50% 0%, 59% 33%, 86% 12%, 70% 42%, 100% 50%, 69% 58%, 87% 85%, 59% 69%, 50% 100%, 41% 70%, 14% 86%, 30% 59%, 0 50%, 30% 41%, 13% 14%, 42% 31%);
+    transform: rotate(-12deg);
+  }
+
+  .contact__star--offset { z-index: -1; transform: translate(.45rem, .45rem) rotate(-12deg); background: var(--ink); }
+  .contact__art { isolation: isolate; }
+
+  .contact__channels {
+    display: grid;
+    gap: .8rem;
+    margin-top: 1rem;
+  }
+
+  .contact__channel {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: .4rem;
+    min-height: 6rem;
+    min-width: 0;
+    border: 1px solid var(--ink);
+    padding: .75rem 2.95rem .75rem .9rem;
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .contact__channel--email { border-color: var(--blue); background: var(--blue); color: var(--paper); }
+  .contact__channel strong { font: 400 clamp(1.3rem, 3vw, 2rem) / 1.02 var(--display, sans-serif); text-transform: uppercase; }
+  .contact__channel span { font-size: .82rem; overflow-wrap: anywhere; }
+  .contact__channel i { position: absolute; top: .85rem; right: .9rem; font: 400 1.25rem / 1 var(--mono, monospace); }
+  .contact__channel:hover strong { text-decoration: underline; }
+
+  @media (min-width: 48rem) {
+    .contact__hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
+    .contact__channels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

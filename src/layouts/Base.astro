@@ -1,0 +1,90 @@
+---
+import '@fontsource/anton/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  section?: 'inicio' | 'proyectos' | 'servicios' | 'sobre-mi' | 'contacto' | 'lab';
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'Portfolio de Amalia Ponce. Diseño y desarrollo web, e-commerce y visuales en movimiento.',
+  image = '/media/social.png',
+  section,
+  noindex = false,
+} = Astro.props;
+const homeTitle = 'Amalia Ponce — Diseño web, tecnología e imagen en movimiento';
+const pageTitle = title ? `${title} · Amalia Ponce` : homeTitle;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const socialImage = new URL(image, Astro.site ?? Astro.url);
+const links = [
+  { href: '/', id: 'inicio', label: 'Inicio' },
+  { href: '/lab/', id: 'lab', label: 'Visuales' },
+  { href: '/proyectos/', id: 'proyectos', label: 'Proyectos' },
+  { href: '/servicios/', id: 'servicios', label: 'Servicios' },
+  { href: '/sobre-mi/', id: 'sobre-mi', label: 'Sobre mí' },
+  { href: '/contacto/', id: 'contacto', label: 'Contacto' },
+];
+const email = 'amaliaponcetoledo@gmail.com';
+const linkedIn = 'https://www.linkedin.com/in/amaliadivinaponcetoledo/';
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F5F0E8" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {canonical && !noindex && <link rel="canonical" href={canonical.href} />}
+    {(!Astro.site || noindex) && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Amalia Ponce" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialImage.href} />
+    {canonical && !noindex && <meta property="og:url" content={canonical.href} />}
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+      <div class="shell header-row">
+        <a class="wordmark" href="/" aria-label="Amalia Ponce, inicio">Amalia Ponce<span>_</span></a>
+        <span class="header-descriptor" aria-hidden="true">Web / Visuales / E-commerce</span>
+        <nav class="site-nav" aria-label="Navegación principal">
+          {links.map(({ href, label, id }) => <a href={href} class:list={[{current: id === section}]} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <details class="mobile-nav">
+          <summary>Menú <span aria-hidden="true"></span></summary>
+          <nav aria-label="Navegación principal">
+            {links.map(({ href, label, id }) => <a href={href} class:list={[{current: id === section}]} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>)}
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="shell footer-row">
+        <a class="wordmark" href="/" aria-label="Amalia Ponce, inicio">Amalia Ponce<span>_</span></a>
+        <nav aria-label="Más enlaces">
+          <a href="/lab/">TouchDesigner</a>
+          <a href={`mailto:${email}`}>Correo</a>
+          <a href={linkedIn}>LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/amaliaPonce">GitHub <span aria-hidden="true">↗</span></a>
+        </nav>
+        <a class="back-top" href="#contenido">Volver arriba <span aria-hidden="true">↑</span></a>
+      </div>
+    </footer>
+  </body>
+</html>
