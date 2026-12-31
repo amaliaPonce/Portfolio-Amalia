@@ -76,6 +76,38 @@ export const visualGroups: VisualGroup[] = [
     ],
   },
   {
+    id: 'nudo-nacon',
+    title: 'NUDO · SESIÓN NACON',
+    project: 'nudo-nacon',
+    items: [
+      {
+        id: 'nacon-nudo',
+        title: 'NUDO',
+        subtitle: 'Dos marcos concéntricos controlados con un mando NACON',
+        poster: '/media/nacon-nudo.png',
+      },
+    ],
+  },
+  {
+    id: 'skull',
+    title: 'Skull · Pantera Rosa',
+    project: 'skull',
+    items: [
+      {
+        id: 'skull',
+        title: 'Skull',
+        subtitle: 'Calavera líquida que se reconstruye al golpe',
+        poster: '/media/skull.png',
+      },
+      {
+        id: 'pantera-rosa',
+        title: 'Pantera Rosa',
+        subtitle: 'Estudio de forma líquida en rosa',
+        poster: '/media/pantera-rosa.png',
+      },
+    ],
+  },
+  {
     id: 'hard-techno-160',
     title: 'Hard Techno · 160 BPM',
     project: 'hard-techno-160',
